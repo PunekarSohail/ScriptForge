@@ -5,48 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>ScriptForge — AI Script Writer for YouTubers</title>
 <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg: #080810;
-  --surface: #0f0f1a;
-  --surface2: #161624;
-  --surface3: #1e1e30;
-  --border: #ffffff12;
-  --border2: #ffffff20;
-  --accent: #6c47ff;
-  --accent2: #ff4757;
-  --gold: #ffc107;
-  --green: #00e676;
-  --text: #f0f0ff;
-  --text2: #9090b0;
-  --text3: #5050708;
-  --font-display: 'Clash Display', sans-serif;
-  --font-body: 'Satoshi', sans-serif;
-  --font-hindi: 'Noto Sans Devanagari', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --radius: 12px;
-  --radius-lg: 20px;
+  --bg:#080810;--surface:#0f0f1a;--surface2:#161624;--surface3:#1e1e30;
+  --border:#ffffff12;--border2:#ffffff20;--accent:#6c47ff;--accent2:#ff4757;
+  --gold:#ffc107;--green:#00e676;--text:#f0f0ff;--text2:#9090b0;
+  --font-display:'Clash Display',sans-serif;--font-body:'Satoshi',sans-serif;
+  --font-hindi:'Noto Sans Devanagari',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  --radius:12px;--radius-lg:20px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;}
 body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden;}
-
-/* NOISE */
 body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;}
-
-/* GLOW ORBS */
 .orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
 .orb1{width:600px;height:600px;background:rgba(108,71,255,0.12);top:-200px;right:-100px;}
 .orb2{width:400px;height:400px;background:rgba(255,71,87,0.08);bottom:-100px;left:-100px;}
-
-/* ── PAGES ── */
 .page{display:none;min-height:100vh;position:relative;z-index:1;}
 .page.active{display:flex;flex-direction:column;}
-
-/* ══════════════════════════════════════
-   LANDING PAGE
-══════════════════════════════════════ */
-#page-landing{background:var(--bg);}
 
 /* NAV */
 nav{padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;background:rgba(8,8,16,0.8);}
@@ -70,8 +47,6 @@ nav{padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-be
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(108,71,255,0.4);}
 .btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);padding:0.9rem 2rem;border-radius:999px;font-family:var(--font-body);font-weight:600;font-size:0.95rem;cursor:pointer;transition:all 0.2s;}
 .btn-outline:hover{border-color:var(--accent);color:#a78bfa;}
-
-/* STATS */
 .stats-row{display:flex;gap:3rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;}
 .stat-item{text-align:center;}
 .stat-num{font-family:var(--font-display);font-size:2rem;font-weight:700;background:linear-gradient(135deg,#6c47ff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
@@ -99,14 +74,13 @@ nav{padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-be
 .plan-features{list-style:none;margin:1.5rem 0;display:flex;flex-direction:column;gap:0.6rem;}
 .plan-features li{font-size:0.88rem;color:var(--text2);display:flex;gap:0.5rem;align-items:flex-start;}
 .plan-features li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
-.plan-features li.no::before{content:'✕';color:var(--text3);}
+.plan-features li.no::before{content:'✕';color:#333;}
 .plan-btn{width:100%;padding:0.8rem;border-radius:999px;font-family:var(--font-body);font-weight:700;font-size:0.9rem;cursor:pointer;border:none;transition:all 0.2s;margin-top:0.5rem;}
 .plan-btn-free{background:var(--surface3);color:var(--text);border:1px solid var(--border2);}
-.plan-btn-free:hover{border-color:var(--accent);}
 .plan-btn-pro{background:linear-gradient(135deg,#6c47ff,#5035cc);color:white;}
 .plan-btn-pro:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(108,71,255,0.4);}
 
-/* HOW IT WORKS */
+/* HOW */
 .how{padding:5rem 4rem;max-width:1000px;margin:0 auto;width:100%;}
 .steps-list{display:flex;flex-direction:column;gap:1.5rem;margin-top:2rem;}
 .step-item{display:flex;gap:1.5rem;align-items:flex-start;}
@@ -114,9 +88,7 @@ nav{padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-be
 .step-content h3{font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:0.3rem;}
 .step-content p{font-size:0.88rem;color:var(--text2);line-height:1.6;}
 
-/* ══════════════════════════════════════
-   AUTH PAGE
-══════════════════════════════════════ */
+/* AUTH */
 #page-auth{align-items:center;justify-content:center;padding:2rem;}
 .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:3rem;width:100%;max-width:420px;}
 .auth-logo{font-family:var(--font-display);font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,#6c47ff,#ff4757);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:0.3rem;}
@@ -127,19 +99,13 @@ nav{padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-be
 .field{margin-bottom:1.2rem;}
 .field label{display:block;font-size:0.8rem;color:var(--text2);margin-bottom:0.4rem;letter-spacing:0.03em;}
 .field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:0.75rem 1rem;font-family:var(--font-body);font-size:0.9rem;outline:none;transition:border-color 0.2s;}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);}
-.field textarea{resize:vertical;min-height:100px;}
+.field input:focus,.field select:focus{border-color:var(--accent);}
 .auth-submit{width:100%;background:linear-gradient(135deg,#6c47ff,#5035cc);color:white;border:none;padding:0.85rem;border-radius:999px;font-family:var(--font-body);font-weight:700;font-size:0.95rem;cursor:pointer;transition:all 0.2s;margin-top:0.5rem;}
 .auth-submit:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(108,71,255,0.4);}
-.auth-divider{text-align:center;color:var(--text2);font-size:0.8rem;margin:1rem 0;position:relative;}
-.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--border);}
-.auth-divider::before{left:0;}.auth-divider::after{right:0;}
-.auth-google{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border2);padding:0.8rem;border-radius:999px;font-family:var(--font-body);font-weight:600;font-size:0.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;transition:all 0.2s;}
-.auth-google:hover{border-color:var(--accent);}
+.auth-submit:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.auth-error{background:rgba(255,71,87,0.1);border:1px solid rgba(255,71,87,0.3);border-radius:8px;padding:0.75rem;font-size:0.82rem;color:#ff6b7a;margin-bottom:1rem;display:none;}
 
-/* ══════════════════════════════════════
-   DASHBOARD
-══════════════════════════════════════ */
+/* DASHBOARD */
 #page-dashboard{flex-direction:row;}
 .sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);padding:1.5rem;display:flex;flex-direction:column;gap:0.5rem;flex-shrink:0;min-height:100vh;}
 .sidebar-logo{font-family:var(--font-display);font-size:1.3rem;font-weight:700;background:linear-gradient(135deg,#6c47ff,#ff4757);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:0.5rem 0 1.5rem;}
@@ -152,27 +118,27 @@ nav{padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-be
 .user-pill{display:flex;align-items:center;gap:0.75rem;padding:0.5rem;}
 .user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6c47ff,#ff4757);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:white;flex-shrink:0;}
 .user-info .name{font-size:0.85rem;font-weight:600;}
-.user-info .plan{font-size:0.7rem;color:var(--text2);}
+.user-info .plan-label{font-size:0.7rem;color:var(--text2);}
 .plan-tag{display:inline-block;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.6rem;font-weight:700;letter-spacing:0.05em;}
 .plan-tag.free{background:rgba(255,255,255,0.1);color:var(--text2);}
 .plan-tag.pro{background:rgba(108,71,255,0.3);color:#a78bfa;}
-
-/* MAIN CONTENT */
 .main-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
 .dash-panel{display:none;flex:1;flex-direction:column;}
 .dash-panel.active{display:flex;}
-
-/* TOPBAR */
 .topbar{padding:1.25rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,16,0.5);backdrop-filter:blur(10px);position:sticky;top:0;z-index:10;}
 .topbar-title{font-family:var(--font-display);font-size:1.2rem;font-weight:600;}
 .usage-bar-wrap{display:flex;align-items:center;gap:0.75rem;font-size:0.8rem;color:var(--text2);}
 .usage-bar{width:120px;height:6px;background:var(--surface3);border-radius:999px;overflow:hidden;}
 .usage-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#6c47ff,#a78bfa);transition:width 0.3s;}
 .usage-fill.warning{background:linear-gradient(90deg,#ff9800,#ff4757);}
+.chip{display:inline-flex;align-items:center;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.7rem;font-weight:600;}
+.chip-purple{background:rgba(108,71,255,0.15);color:#a78bfa;}
+.chip-orange{background:rgba(255,152,0,0.1);color:#ff9800;}
+.chip-green{background:rgba(0,230,118,0.1);color:var(--green);}
 
-/* HOME PANEL */
+/* HOME */
 .home-inner{padding:2rem;display:flex;flex-direction:column;gap:2rem;}
-.welcome-banner{background:linear-gradient(135deg,rgba(108,71,255,0.15),rgba(255,71,87,0.05));border:1px solid rgba(108,71,255,0.2);border-radius:var(--radius-lg);padding:2rem;display:flex;justify-content:space-between;align-items:center;}
+.welcome-banner{background:linear-gradient(135deg,rgba(108,71,255,0.15),rgba(255,71,87,0.05));border:1px solid rgba(108,71,255,0.2);border-radius:var(--radius-lg);padding:2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
 .welcome-text h2{font-family:var(--font-display);font-size:1.5rem;font-weight:700;margin-bottom:0.3rem;}
 .welcome-text p{color:var(--text2);font-size:0.9rem;}
 .quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
@@ -181,7 +147,6 @@ nav{padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-be
 .qa-icon{font-size:1.5rem;}
 .qa-title{font-size:0.9rem;font-weight:600;}
 .qa-desc{font-size:0.78rem;color:var(--text2);}
-.recent-scripts{display:flex;flex-direction:column;gap:0.75rem;}
 .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;}
 .section-header h3{font-family:var(--font-display);font-size:1rem;font-weight:600;}
 .see-all{font-size:0.8rem;color:var(--accent);cursor:pointer;}
@@ -190,12 +155,15 @@ nav{padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-be
 .script-item-icon{font-size:1.5rem;flex-shrink:0;}
 .script-item-info{flex:1;min-width:0;}
 .script-item-title{font-size:0.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.script-item-meta{font-size:0.75rem;color:var(--text2);display:flex;gap:1rem;margin-top:0.2rem;}
+.script-item-meta{font-size:0.75rem;color:var(--text2);display:flex;gap:1rem;margin-top:0.2rem;flex-wrap:wrap;}
 .script-item-actions{display:flex;gap:0.5rem;}
 .icon-btn{width:32px;height:32px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.85rem;transition:all 0.15s;}
 .icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+.empty-state{text-align:center;padding:3rem;color:var(--text2);}
+.empty-state .empty-icon{font-size:3rem;margin-bottom:1rem;}
+.empty-state p{font-size:0.9rem;}
 
-/* WRITE SCRIPT PANEL */
+/* WRITE */
 .write-inner{padding:2rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;flex:1;}
 .write-left,.write-right{display:flex;flex-direction:column;gap:1rem;}
 .panel-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;display:flex;flex-direction:column;gap:1rem;}
@@ -218,36 +186,25 @@ textarea{resize:vertical;}
 .out-btn:hover{border-color:var(--accent);color:var(--accent);}
 .progress-wrap{height:3px;background:var(--surface3);border-radius:999px;overflow:hidden;}
 .progress-bar{height:100%;background:linear-gradient(90deg,#6c47ff,#ff4757);border-radius:999px;width:0%;transition:width 0.4s;}
-.ref-sources{display:flex;gap:0.5rem;flex-wrap:wrap;}
-.ref-chip{padding:0.25rem 0.6rem;background:rgba(108,71,255,0.1);border:1px solid rgba(108,71,255,0.2);border-radius:999px;font-size:0.7rem;color:#a78bfa;}
 
-/* TRAIN PANEL */
+/* TRAIN */
 .train-inner{padding:2rem;display:flex;flex-direction:column;gap:1.5rem;}
 .train-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
-.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius-lg);padding:2.5rem;text-align:center;cursor:pointer;transition:all 0.2s;}
-.upload-zone:hover{border-color:var(--accent);background:rgba(108,71,255,0.03);}
-.upload-icon{font-size:2.5rem;margin-bottom:0.75rem;}
-.upload-title{font-size:0.95rem;font-weight:600;margin-bottom:0.3rem;}
-.upload-desc{font-size:0.8rem;color:var(--text2);}
-.channel-list{display:flex;flex-direction:column;gap:0.75rem;max-height:280px;overflow-y:auto;}
+.channel-list{display:flex;flex-direction:column;gap:0.75rem;}
 .channel-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1rem;display:flex;align-items:center;gap:0.75rem;}
 .channel-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6c47ff,#ff4757);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:white;flex-shrink:0;}
 .channel-info{flex:1;min-width:0;}
-.channel-name{font-size:0.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.channel-name{font-size:0.88rem;font-weight:600;}
 .channel-meta{font-size:0.72rem;color:var(--text2);}
-.channel-status{font-size:0.7rem;padding:0.2rem 0.5rem;border-radius:999px;}
+.channel-status{font-size:0.7rem;padding:0.2rem 0.5rem;border-radius:999px;white-space:nowrap;}
 .channel-status.indexed{background:rgba(0,230,118,0.1);color:var(--green);}
 .channel-status.processing{background:rgba(255,193,7,0.1);color:var(--gold);animation:pulse 1.5s infinite;}
-.add-channel-btn{background:linear-gradient(135deg,rgba(108,71,255,0.2),rgba(108,71,255,0.05));border:1px solid rgba(108,71,255,0.3);border-radius:10px;padding:0.85rem 1rem;display:flex;align-items:center;gap:0.75rem;cursor:pointer;transition:all 0.2s;font-size:0.88rem;color:#a78bfa;font-family:var(--font-body);}
-.add-channel-btn:hover{border-color:var(--accent);}
 
-/* BILLING PANEL */
+/* BILLING */
 .billing-inner{padding:2rem;display:flex;flex-direction:column;gap:2rem;max-width:700px;}
-.current-plan-card{background:linear-gradient(135deg,rgba(108,71,255,0.15),rgba(80,53,204,0.05));border:1px solid rgba(108,71,255,0.3);border-radius:var(--radius-lg);padding:2rem;display:flex;justify-content:space-between;align-items:center;}
+.current-plan-card{background:linear-gradient(135deg,rgba(108,71,255,0.15),rgba(80,53,204,0.05));border:1px solid rgba(108,71,255,0.3);border-radius:var(--radius-lg);padding:2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
 .cp-info h3{font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:0.3rem;}
 .cp-info p{font-size:0.85rem;color:var(--text2);}
-.upgrade-btn{background:linear-gradient(135deg,#6c47ff,#5035cc);color:white;border:none;padding:0.7rem 1.5rem;border-radius:999px;font-family:var(--font-body);font-weight:700;font-size:0.88rem;cursor:pointer;transition:all 0.2s;}
-.upgrade-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(108,71,255,0.4);}
 .billing-plans{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
 .b-plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;}
 .b-plan.current{border-color:var(--accent);}
@@ -259,10 +216,10 @@ textarea{resize:vertical;}
 .b-plan-features li::before{content:'✓';color:var(--green);}
 .b-plan-btn{width:100%;padding:0.65rem;border-radius:999px;font-family:var(--font-body);font-weight:700;font-size:0.85rem;cursor:pointer;border:none;margin-top:0.5rem;transition:all 0.2s;}
 .b-plan-btn.current-btn{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
-.b-plan-btn.upgrade-btn-sm{background:linear-gradient(135deg,#6c47ff,#5035cc);color:white;}
-.b-plan-btn.upgrade-btn-sm:hover{box-shadow:0 6px 16px rgba(108,71,255,0.4);}
+.b-plan-btn.upgrade-btn{background:linear-gradient(135deg,#6c47ff,#5035cc);color:white;}
+.b-plan-btn.upgrade-btn:hover{box-shadow:0 6px 16px rgba(108,71,255,0.4);}
 
-/* PAYMENT MODAL */
+/* MODAL */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center;}
 .modal-overlay.open{display:flex;}
 .modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2.5rem;width:100%;max-width:440px;}
@@ -284,32 +241,25 @@ textarea{resize:vertical;}
 .toast.success{border-color:rgba(0,230,118,0.3);color:var(--green);}
 .toast.error{border-color:rgba(255,71,87,0.3);color:var(--accent2);}
 
-/* UTILS */
-.chip{display:inline-flex;align-items:center;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.7rem;font-weight:600;}
-.chip-purple{background:rgba(108,71,255,0.15);color:#a78bfa;}
-.chip-green{background:rgba(0,230,118,0.1);color:var(--green);}
-.chip-orange{background:rgba(255,152,0,0.1);color:#ff9800;}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 .fade-in{animation:fadeIn 0.4s ease both;}
 .typing::after{content:'▋';animation:pulse 0.7s infinite;color:var(--accent);}
-@media(max-width:768px){
+
+@media(max-width:900px){
   .write-inner,.train-grid,.pricing-grid,.billing-plans,.features,.quick-actions{grid-template-columns:1fr;}
   nav{padding:1rem 1.5rem;}
   .features,.pricing,.how{padding:3rem 1.5rem;}
   #page-dashboard{flex-direction:column;}
-  .sidebar{width:100%;min-height:auto;flex-direction:row;flex-wrap:wrap;gap:0;padding:0.5rem;}
+  .sidebar{width:100%;min-height:auto;flex-direction:row;flex-wrap:wrap;padding:0.5rem;gap:0;}
   .sidebar-logo,.sidebar-section,.sidebar-bottom{display:none;}
   .sidebar-item{padding:0.5rem 0.75rem;font-size:0.8rem;}
 }
 </style>
 </head>
 <body>
-
 <div class="orb orb1"></div>
 <div class="orb orb2"></div>
-
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <!-- PAYMENT MODAL -->
@@ -317,11 +267,11 @@ textarea{resize:vertical;}
   <div class="modal">
     <button class="modal-close" onclick="closeModal()">✕</button>
     <div class="modal-title">Upgrade to Pro</div>
-    <div class="modal-sub">Get unlimited scripts, more channels & priority support</div>
+    <div class="modal-sub">Unlimited scripts, more channels & priority support</div>
     <div class="payment-methods">
-      <div class="pay-method active" onclick="selectPayment(this,'razorpay')">💳 Razorpay</div>
-      <div class="pay-method" onclick="selectPayment(this,'stripe')">🌐 Stripe</div>
-      <div class="pay-method" onclick="selectPayment(this,'upi')">📱 UPI</div>
+      <div class="pay-method active" onclick="selectPayment(this)">💳 Razorpay</div>
+      <div class="pay-method" onclick="selectPayment(this)">🌐 Stripe</div>
+      <div class="pay-method" onclick="selectPayment(this)">📱 UPI</div>
     </div>
     <div class="order-summary">
       <div class="order-row"><span>ScriptForge Pro</span><span>₹999/mo</span></div>
@@ -329,11 +279,11 @@ textarea{resize:vertical;}
       <div class="order-row total"><span>Total</span><span>₹1,179/mo</span></div>
     </div>
     <button class="pay-btn" onclick="processPayment()">🔒 Pay ₹1,179 securely</button>
-    <p style="text-align:center;font-size:0.75rem;color:var(--text2);margin-top:0.75rem;">Cancel anytime · Secure payment · Instant activation</p>
+    <p style="text-align:center;font-size:0.75rem;color:var(--text2);margin-top:0.75rem;">Cancel anytime · Secure · Instant activation</p>
   </div>
 </div>
 
-<!-- ══════════════ LANDING PAGE ══════════════ -->
+<!-- ═══ LANDING ═══ -->
 <div class="page active" id="page-landing">
   <nav>
     <div class="nav-logo">ScriptForge</div>
@@ -344,7 +294,6 @@ textarea{resize:vertical;}
       <button class="nav-cta" onclick="showPage('auth')">Get Started Free</button>
     </div>
   </nav>
-
   <section class="hero fade-in">
     <div class="hero-badge"><span></span> AI-Powered · Any Language · Any Niche</div>
     <h1>Write Scripts That <span class="accent">Sound Like You</span></h1>
@@ -352,7 +301,7 @@ textarea{resize:vertical;}
     <p class="hero-hindi">अपनी style में script लिखो, AI की मदद से ✨</p>
     <div class="hero-actions">
       <button class="btn-primary" onclick="showPage('auth')">⚡ Start Free — No credit card needed</button>
-      <button class="btn-outline" onclick="showPage('dashboard')">View Demo →</button>
+      <button class="btn-outline" onclick="showPage('auth')">View Demo →</button>
     </div>
     <div class="stats-row">
       <div class="stat-item"><div class="stat-num">10K+</div><div class="stat-label">Scripts Generated</div></div>
@@ -361,52 +310,25 @@ textarea{resize:vertical;}
       <div class="stat-item"><div class="stat-num">98%</div><div class="stat-label">Style Match Rate</div></div>
     </div>
   </section>
-
   <section id="features">
     <div class="features">
-      <div class="feature-card fade-in">
-        <div class="feature-icon">🎯</div>
-        <div class="feature-title">Style Cloning</div>
-        <div class="feature-desc">AI learns your exact vocabulary, tone, energy, and sentence patterns from your real videos.</div>
-      </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon">🌐</div>
-        <div class="feature-title">Any Language</div>
-        <div class="feature-desc">Hindi, English, Tamil, Telugu, Bengali — write scripts in whatever language your audience speaks.</div>
-      </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon">📺</div>
-        <div class="feature-title">Channel Training</div>
-        <div class="feature-desc">Just paste your YouTube channel URL. We automatically fetch and index all your transcripts.</div>
-      </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon">⚡</div>
-        <div class="feature-title">Event-Based Scripts</div>
-        <div class="feature-desc">Paste bullet points of what happened. Get a full polished script with emotions, hooks, and CTAs.</div>
-      </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon">📁</div>
-        <div class="feature-title">Script Library</div>
-        <div class="feature-desc">All generated scripts saved in your dashboard. Edit, copy, or download anytime.</div>
-      </div>
-      <div class="feature-card fade-in">
-        <div class="feature-icon">🔒</div>
-        <div class="feature-title">Private & Secure</div>
-        <div class="feature-desc">Your transcripts and scripts are private. We never use your data to train other creators' models.</div>
-      </div>
+      <div class="feature-card"><div class="feature-icon">🎯</div><div class="feature-title">Style Cloning</div><div class="feature-desc">AI learns your exact vocabulary, tone, energy from your real videos.</div></div>
+      <div class="feature-card"><div class="feature-icon">🌐</div><div class="feature-title">Any Language</div><div class="feature-desc">Hindi, English, Tamil, Telugu, Bengali — any language your audience speaks.</div></div>
+      <div class="feature-card"><div class="feature-icon">📺</div><div class="feature-title">Channel Training</div><div class="feature-desc">Paste your YouTube URL. We automatically fetch and index all transcripts.</div></div>
+      <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Event-Based Scripts</div><div class="feature-desc">Paste bullet points of what happened. Get a full polished script instantly.</div></div>
+      <div class="feature-card"><div class="feature-icon">📁</div><div class="feature-title">Script Library</div><div class="feature-desc">All scripts saved in your dashboard. Edit, copy, or download anytime.</div></div>
+      <div class="feature-card"><div class="feature-icon">🔒</div><div class="feature-title">Private & Secure</div><div class="feature-desc">Your data is private. We never use it to train other creators' models.</div></div>
     </div>
   </section>
-
   <section id="how" class="how">
     <div class="section-title">How It Works</div>
     <div class="section-sub">From channel URL to full script in under 5 minutes</div>
     <div class="steps-list">
-      <div class="step-item"><div class="step-num-box">1</div><div class="step-content"><h3>Connect Your Channel</h3><p>Paste your YouTube channel URL. ScriptForge fetches your video transcripts and trains the AI on your unique style.</p></div></div>
-      <div class="step-item"><div class="step-num-box">2</div><div class="step-content"><h3>Describe Your Video Idea</h3><p>Give a topic, or paste bullet points of events that happened. Add your script type and duration.</p></div></div>
-      <div class="step-item"><div class="step-num-box">3</div><div class="step-content"><h3>Generate & Refine</h3><p>Claude AI writes a full script in your voice. Copy it, download it, or regenerate if you want a different take.</p></div></div>
+      <div class="step-item"><div class="step-num-box">1</div><div class="step-content"><h3>Connect Your Channel</h3><p>Paste your YouTube channel URL. ScriptForge indexes your videos and trains the AI on your style.</p></div></div>
+      <div class="step-item"><div class="step-num-box">2</div><div class="step-content"><h3>Describe Your Video Idea</h3><p>Give a topic, or paste bullet points of events. Add script type and duration.</p></div></div>
+      <div class="step-item"><div class="step-num-box">3</div><div class="step-content"><h3>Generate & Refine</h3><p>Claude AI writes a full script in your voice. Copy, download, or regenerate anytime.</p></div></div>
     </div>
   </section>
-
   <section id="pricing" class="pricing">
     <div class="section-title">Simple Pricing</div>
     <div class="section-sub">Start free. Upgrade when you're ready.</div>
@@ -415,12 +337,8 @@ textarea{resize:vertical;}
         <div class="plan-name">Free</div>
         <div class="plan-price">₹0 <span>/month</span></div>
         <ul class="plan-features">
-          <li>5 scripts per month</li>
-          <li>1 YouTube channel</li>
-          <li>Up to 50 videos indexed</li>
-          <li>Hindi & English only</li>
-          <li class="no">Priority generation</li>
-          <li class="no">Script history</li>
+          <li>5 scripts per month</li><li>1 YouTube channel</li><li>50 videos indexed</li><li>Hindi & English only</li>
+          <li class="no">Priority generation</li><li class="no">Full script history</li>
         </ul>
         <button class="plan-btn plan-btn-free" onclick="showPage('auth')">Get Started Free</button>
       </div>
@@ -429,59 +347,52 @@ textarea{resize:vertical;}
         <div class="plan-name">Pro</div>
         <div class="plan-price">₹999 <span>/month</span></div>
         <ul class="plan-features">
-          <li>Unlimited scripts</li>
-          <li>5 YouTube channels</li>
-          <li>Unlimited videos indexed</li>
-          <li>20+ languages</li>
-          <li>Priority generation</li>
-          <li>Full script history</li>
+          <li>Unlimited scripts</li><li>5 YouTube channels</li><li>Unlimited videos</li><li>20+ languages</li>
+          <li>Priority generation</li><li>Full script history</li>
         </ul>
         <button class="plan-btn plan-btn-pro" onclick="openModal()">Upgrade to Pro</button>
       </div>
     </div>
   </section>
-
-  <footer style="padding:2rem 4rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--text2);font-size:0.82rem;">
+  <footer style="padding:2rem 4rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--text2);font-size:0.82rem;flex-wrap:wrap;gap:1rem;">
     <div class="nav-logo" style="font-size:1rem;">ScriptForge</div>
     <div>© 2026 ScriptForge · Made for YouTubers ❤️</div>
     <div style="display:flex;gap:1.5rem;"><a href="#" style="color:var(--text2);text-decoration:none;">Privacy</a><a href="#" style="color:var(--text2);text-decoration:none;">Terms</a></div>
   </footer>
 </div>
 
-<!-- ══════════════ AUTH PAGE ══════════════ -->
+<!-- ═══ AUTH ═══ -->
 <div class="page" id="page-auth">
   <div class="auth-card fade-in">
     <div class="auth-logo">ScriptForge</div>
     <div class="auth-tagline">AI Script Writer for YouTubers</div>
     <div class="auth-tabs">
-      <div class="auth-tab active" onclick="switchTab('signup',this)">Sign Up</div>
-      <div class="auth-tab" onclick="switchTab('login',this)">Log In</div>
+      <div class="auth-tab active" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</div>
+      <div class="auth-tab" id="tab-login" onclick="switchAuthTab('login')">Log In</div>
     </div>
-    <div id="auth-signup">
-      <div class="field"><label>FULL NAME</label><input type="text" placeholder="Ajay Raj" /></div>
-      <div class="field"><label>EMAIL</label><input type="text" placeholder="you@email.com" /></div>
-      <div class="field"><label>PASSWORD</label><input type="password" placeholder="Min. 8 characters" /></div>
-      <div class="field"><label>YOUTUBE CHANNEL URL (optional)</label><input type="text" placeholder="https://youtube.com/@yourchannel" /></div>
-      <button class="auth-submit" onclick="doAuth()">Create Free Account →</button>
+    <div id="auth-error" class="auth-error"></div>
+    <!-- SIGNUP -->
+    <div id="form-signup">
+      <div class="field"><label>FULL NAME</label><input type="text" id="signup-name" placeholder="Your name" /></div>
+      <div class="field"><label>EMAIL</label><input type="email" id="signup-email" placeholder="you@email.com" /></div>
+      <div class="field"><label>PASSWORD</label><input type="password" id="signup-password" placeholder="Min. 6 characters" /></div>
+      <button class="auth-submit" id="signup-btn" onclick="doSignup()">Create Free Account →</button>
     </div>
-    <div id="auth-login" style="display:none;">
-      <div class="field"><label>EMAIL</label><input type="text" placeholder="you@email.com" /></div>
-      <div class="field"><label>PASSWORD</label><input type="password" placeholder="Your password" /></div>
-      <button class="auth-submit" onclick="doAuth()">Log In →</button>
+    <!-- LOGIN -->
+    <div id="form-login" style="display:none;">
+      <div class="field"><label>EMAIL</label><input type="email" id="login-email" placeholder="you@email.com" /></div>
+      <div class="field"><label>PASSWORD</label><input type="password" id="login-password" placeholder="Your password" /></div>
+      <button class="auth-submit" id="login-btn" onclick="doLogin()">Log In →</button>
     </div>
-    <div class="auth-divider">or continue with</div>
-    <button class="auth-google" onclick="doAuth()">
-      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
-      Continue with Google
-    </button>
-    <p style="text-align:center;margin-top:1rem;font-size:0.78rem;color:var(--text2);">Already have an account? <span style="color:var(--accent);cursor:pointer;" onclick="switchTab('login',null)">Log in</span></p>
+    <p style="text-align:center;margin-top:1rem;font-size:0.78rem;color:var(--text2);">
+      <span id="auth-switch-text">Already have an account?</span>
+      <span style="color:var(--accent);cursor:pointer;margin-left:0.3rem;" id="auth-switch-link" onclick="switchAuthTab('login')">Log in</span>
+    </p>
   </div>
 </div>
 
-<!-- ══════════════ DASHBOARD ══════════════ -->
+<!-- ═══ DASHBOARD ═══ -->
 <div class="page" id="page-dashboard">
-
-  <!-- SIDEBAR -->
   <div class="sidebar">
     <div class="sidebar-logo">ScriptForge</div>
     <div class="sidebar-section">Main</div>
@@ -490,65 +401,62 @@ textarea{resize:vertical;}
     <div class="sidebar-item" onclick="showPanel('scripts',this)"><span class="icon">📁</span> My Scripts</div>
     <div class="sidebar-section">Training</div>
     <div class="sidebar-item" onclick="showPanel('train',this)"><span class="icon">🎓</span> Train AI</div>
-    <div class="sidebar-item" onclick="showPanel('channels',this)"><span class="icon">📺</span> Channels</div>
     <div class="sidebar-section">Account</div>
     <div class="sidebar-item" onclick="showPanel('billing',this)"><span class="icon">💳</span> Billing</div>
     <div class="sidebar-item" onclick="showPanel('settings',this)"><span class="icon">⚙️</span> Settings</div>
     <div class="sidebar-bottom">
       <div class="user-pill">
-        <div class="user-avatar">AJ</div>
+        <div class="user-avatar" id="userAvatar">?</div>
         <div class="user-info">
-          <div class="name">Ajay Raj <span class="plan-tag free">FREE</span></div>
-          <div class="plan">3 / 5 scripts used</div>
+          <div class="name" id="userName">Loading... <span class="plan-tag free" id="planTag">FREE</span></div>
+          <div class="plan-label" id="usageLabel">0 / 5 scripts used</div>
         </div>
       </div>
-      <div class="sidebar-item" onclick="showPage('landing')" style="margin-top:0.5rem;"><span class="icon">🚪</span> Sign Out</div>
+      <div class="sidebar-item" onclick="doSignout()" style="margin-top:0.5rem;"><span class="icon">🚪</span> Sign Out</div>
     </div>
   </div>
 
-  <!-- MAIN CONTENT -->
   <div class="main-content">
 
-    <!-- HOME PANEL -->
+    <!-- HOME -->
     <div class="dash-panel active" id="panel-home">
       <div class="topbar">
-        <div class="topbar-title">Welcome back, Ajay 👋</div>
+        <div class="topbar-title" id="welcomeTitle">Welcome 👋</div>
         <div class="usage-bar-wrap">
-          <span>3/5 scripts</span>
-          <div class="usage-bar"><div class="usage-fill warning" style="width:60%"></div></div>
-          <span class="chip chip-orange">Free Plan</span>
+          <span id="usageBadge">0/5 scripts</span>
+          <div class="usage-bar"><div class="usage-fill" id="usageFill" style="width:0%"></div></div>
+          <span class="chip chip-orange" id="planChip">Free</span>
         </div>
       </div>
       <div class="home-inner">
         <div class="welcome-banner fade-in">
           <div class="welcome-text">
-            <h2>Ready to write your next viral script? 🚀</h2>
-            <p>Your AI is trained on your channel's style. Just give a topic and it'll do the rest.</p>
+            <h2>Ready to write your next script? 🚀</h2>
+            <p>Your AI learns from your channel. Just give a topic and it writes in your style.</p>
           </div>
           <button class="btn-primary" onclick="showPanel('write',null)">✍️ Write New Script</button>
         </div>
         <div>
           <div class="section-header"><h3>Quick Actions</h3></div>
           <div class="quick-actions">
-            <div class="qa-card" onclick="showPanel('write',null)"><div class="qa-icon">✍️</div><div class="qa-title">Write Script</div><div class="qa-desc">Generate a new script from topic or events</div></div>
-            <div class="qa-card" onclick="showPanel('train',null)"><div class="qa-icon">🎓</div><div class="qa-title">Train AI</div><div class="qa-desc">Add channel URL or upload transcripts</div></div>
-            <div class="qa-card" onclick="openModal()"><div class="qa-icon">⚡</div><div class="qa-title">Upgrade to Pro</div><div class="qa-desc">Unlock unlimited scripts & channels</div></div>
+            <div class="qa-card" onclick="showPanel('write',null)"><div class="qa-icon">✍️</div><div class="qa-title">Write Script</div><div class="qa-desc">Generate from topic or events</div></div>
+            <div class="qa-card" onclick="showPanel('train',null)"><div class="qa-icon">🎓</div><div class="qa-title">Train AI</div><div class="qa-desc">Add your YouTube channel</div></div>
+            <div class="qa-card" onclick="openModal()"><div class="qa-icon">⚡</div><div class="qa-title">Upgrade to Pro</div><div class="qa-desc">Unlimited scripts & channels</div></div>
           </div>
         </div>
         <div>
           <div class="section-header"><h3>Recent Scripts</h3><span class="see-all" onclick="showPanel('scripts',null)">See all →</span></div>
-          <div class="recent-scripts" id="recentScripts">
-            <div class="script-item fade-in"><div class="script-item-icon">🏔️</div><div class="script-item-info"><div class="script-item-title">Kashmir Travel Vlog Day 1 - Srinagar</div><div class="script-item-meta"><span>Travel Vlog</span><span>1,293 words</span><span>Today, 11:45 PM</span></div></div><div class="script-item-actions"><button class="icon-btn" title="Copy" onclick="showToast('Copied!','success')">📋</button><button class="icon-btn" title="Download" onclick="showToast('Downloaded!','success')">↓</button></div></div>
-            <div class="script-item fade-in"><div class="script-item-icon">🏕️</div><div class="script-item-info"><div class="script-item-title">Spiti Valley Road Trip - Day 3</div><div class="script-item-meta"><span>Travel Vlog</span><span>2,100 words</span><span>Yesterday</span></div></div><div class="script-item-actions"><button class="icon-btn" onclick="showToast('Copied!','success')">📋</button><button class="icon-btn" onclick="showToast('Downloaded!','success')">↓</button></div></div>
-            <div class="script-item fade-in"><div class="script-item-icon">🎿</div><div class="script-item-info"><div class="script-item-title">Skiing in Gulmarg - India's Best Ski Resort</div><div class="script-item-meta"><span>Travel Vlog</span><span>1,850 words</span><span>2 days ago</span></div></div><div class="script-item-actions"><button class="icon-btn" onclick="showToast('Copied!','success')">📋</button><button class="icon-btn" onclick="showToast('Downloaded!','success')">↓</button></div></div>
-          </div>
+          <div id="recentScriptsList"><div class="empty-state"><div class="empty-icon">📝</div><p>No scripts yet. Write your first one!</p></div></div>
         </div>
       </div>
     </div>
 
-    <!-- WRITE SCRIPT PANEL -->
+    <!-- WRITE -->
     <div class="dash-panel" id="panel-write">
-      <div class="topbar"><div class="topbar-title">✍️ Write New Script</div><div class="usage-bar-wrap"><span>3/5 scripts</span><div class="usage-bar"><div class="usage-fill warning" style="width:60%"></div></div></div></div>
+      <div class="topbar">
+        <div class="topbar-title">✍️ Write New Script</div>
+        <div class="usage-bar-wrap"><span id="usageBadge2">0/5</span><div class="usage-bar"><div class="usage-fill" id="usageFill2" style="width:0%"></div></div></div>
+      </div>
       <div class="write-inner">
         <div class="write-left">
           <div class="panel-card">
@@ -557,20 +465,16 @@ textarea{resize:vertical;}
             <div class="field" style="margin:0;"><label>SCRIPT TYPE</label>
               <select id="w-type">
                 <option value="travel_vlog">🏔️ Travel Vlog</option>
-                <option value="documentary">🎬 Documentary / Educational</option>
-                <option value="comedy">😂 Comedy / Entertainment</option>
+                <option value="documentary">🎬 Documentary</option>
+                <option value="comedy">😂 Comedy</option>
                 <option value="motivational">💪 Motivational</option>
-                <option value="storytelling">📖 Storytelling / Kahani</option>
+                <option value="storytelling">📖 Storytelling</option>
                 <option value="tech">💻 Tech / Review</option>
               </select>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
               <div class="field" style="margin:0;"><label>DURATION</label>
-                <select id="w-duration">
-                  <option>3-5 minute</option>
-                  <option selected>8-10 minute</option>
-                  <option>15-20 minute</option>
-                </select>
+                <select id="w-duration"><option>3-5 minute</option><option selected>8-10 minute</option><option>15-20 minute</option></select>
               </div>
               <div class="field" style="margin:0;"><label>LANGUAGE</label>
                 <select id="w-lang">
@@ -586,59 +490,40 @@ textarea{resize:vertical;}
           <div class="panel-card">
             <div class="panel-card-title">Content Source</div>
             <div class="source-tabs">
-              <div class="source-tab active" onclick="switchSource('events',this)">📋 Events / Bullet Points</div>
+              <div class="source-tab active" onclick="switchSource('events',this)">📋 Events</div>
               <div class="source-tab" onclick="switchSource('topic',this)">💡 Topic Only</div>
-              <div class="source-tab" onclick="switchSource('outline',this)">📝 Outline</div>
             </div>
-            <div id="source-events">
-              <textarea id="w-events" style="min-height:150px;font-size:0.85rem;" placeholder="Paste what happened in your video as bullet points:&#10;&#10;- Landed at Srinagar airport at 11am&#10;- First time seeing snow on roads&#10;- Met Shahid bhai at Dal Lake..."></textarea>
-            </div>
-            <div id="source-topic" style="display:none;">
-              <textarea id="w-extra" style="min-height:100px;" placeholder="Any extra instructions? e.g. Start with a dramatic hook, mention the cold weather, end with a CTA for next episode..."></textarea>
-            </div>
-            <div id="source-outline" style="display:none;">
-              <textarea id="w-outline" style="min-height:150px;" placeholder="Intro: Set the scene&#10;Act 1: Airport arrival&#10;Act 2: Dal Lake&#10;Act 3: Hariparbhat Fort&#10;Outro: Reflection + CTA"></textarea>
-            </div>
+            <div id="source-events"><textarea id="w-events" style="min-height:140px;font-size:0.85rem;" placeholder="Paste what happened as bullet points:&#10;&#10;- Landed at airport at 11am&#10;- First time seeing snow on roads&#10;- Met local guide at Dal Lake..."></textarea></div>
+            <div id="source-topic" style="display:none;"><textarea id="w-extra" style="min-height:100px;" placeholder="Any extra instructions..."></textarea></div>
             <button class="write-btn" id="generateBtn" onclick="generateScript()">⚡ Generate Script with Claude</button>
           </div>
         </div>
         <div class="write-right">
           <div class="panel-card" style="flex:1;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div class="panel-card-title">Generated Script</div>
-              <div id="refSources" class="ref-sources"></div>
-            </div>
+            <div class="panel-card-title">Generated Script</div>
             <div class="progress-wrap"><div class="progress-bar" id="genProgress"></div></div>
-            <div class="script-output-box" id="scriptOutput"><span style="color:var(--text2);font-size:0.88rem;">Your script will appear here after generation...</span></div>
+            <div class="script-output-box" id="scriptOutput"><span style="color:var(--text2);font-size:0.88rem;">Your script will appear here...</span></div>
             <div class="output-actions" id="outputActions" style="display:none;">
               <button class="out-btn" onclick="copyScript()">📋 Copy</button>
-              <button class="out-btn" onclick="downloadScript()">↓ Download .txt</button>
+              <button class="out-btn" onclick="downloadScript()">↓ Download</button>
               <button class="out-btn" onclick="generateScript()">🔄 Regenerate</button>
-              <button class="out-btn" onclick="saveScript()">💾 Save to Library</button>
+              <button class="out-btn" onclick="saveScriptToDB()">💾 Save</button>
             </div>
-            <div id="scriptWordCount" style="font-size:0.75rem;color:var(--text2);"></div>
+            <div id="scriptMeta" style="font-size:0.75rem;color:var(--text2);"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- SCRIPTS PANEL -->
+    <!-- MY SCRIPTS -->
     <div class="dash-panel" id="panel-scripts">
       <div class="topbar"><div class="topbar-title">📁 My Scripts</div></div>
       <div style="padding:2rem;display:flex;flex-direction:column;gap:0.75rem;">
-        <div style="display:flex;gap:0.75rem;margin-bottom:0.5rem;">
-          <input type="text" placeholder="Search scripts..." style="max-width:300px;"/>
-          <select style="max-width:160px;"><option>All Types</option><option>Travel Vlog</option><option>Documentary</option></select>
-        </div>
-        <div id="allScripts">
-          <div class="script-item fade-in"><div class="script-item-icon">🏔️</div><div class="script-item-info"><div class="script-item-title">Kashmir Travel Vlog Day 1 - Srinagar</div><div class="script-item-meta"><span class="chip chip-purple">Travel Vlog</span><span>1,293 words</span><span>Today, 11:45 PM</span></div></div><div class="script-item-actions"><button class="icon-btn" onclick="showToast('Copied!','success')">📋</button><button class="icon-btn" onclick="showToast('Downloaded!','success')">↓</button><button class="icon-btn" onclick="showToast('Deleted','error')">🗑</button></div></div>
-          <div class="script-item fade-in"><div class="script-item-icon">🏕️</div><div class="script-item-info"><div class="script-item-title">Spiti Valley Road Trip - Day 3</div><div class="script-item-meta"><span class="chip chip-purple">Travel Vlog</span><span>2,100 words</span><span>Yesterday</span></div></div><div class="script-item-actions"><button class="icon-btn" onclick="showToast('Copied!','success')">📋</button><button class="icon-btn" onclick="showToast('Downloaded!','success')">↓</button><button class="icon-btn" onclick="showToast('Deleted','error')">🗑</button></div></div>
-          <div class="script-item fade-in"><div class="script-item-icon">🎿</div><div class="script-item-info"><div class="script-item-title">Skiing in Gulmarg - India's Best Ski Resort</div><div class="script-item-meta"><span class="chip chip-purple">Travel Vlog</span><span>1,850 words</span><span>2 days ago</span></div></div><div class="script-item-actions"><button class="icon-btn" onclick="showToast('Copied!','success')">📋</button><button class="icon-btn" onclick="showToast('Downloaded!','success')">↓</button><button class="icon-btn" onclick="showToast('Deleted','error')">🗑</button></div></div>
-        </div>
+        <div id="allScriptsList"><div class="empty-state"><div class="empty-icon">📁</div><p>No saved scripts yet.</p></div></div>
       </div>
     </div>
 
-    <!-- TRAIN PANEL -->
+    <!-- TRAIN -->
     <div class="dash-panel" id="panel-train">
       <div class="topbar"><div class="topbar-title">🎓 Train Your AI</div></div>
       <div class="train-inner">
@@ -646,98 +531,65 @@ textarea{resize:vertical;}
           <div class="panel-card">
             <div class="panel-card-title">Add YouTube Channel</div>
             <div class="field" style="margin:0;"><label>CHANNEL URL</label><input type="text" id="channelInput" placeholder="https://youtube.com/@yourchannel" /></div>
-            <div class="field" style="margin:0;"><label>MAX VIDEOS TO INDEX</label><input type="number" value="50" min="1" max="500" /></div>
-            <div class="field" style="margin:0;"><label>LANGUAGE</label><select><option>Hindi</option><option>English</option><option>Auto-detect</option></select></div>
-            <button class="write-btn" onclick="addChannel()">📺 Fetch & Index Channel</button>
+            <div class="field" style="margin:0;"><label>LANGUAGE</label><select id="channelLang"><option>Hindi</option><option>English</option><option>Auto-detect</option></select></div>
+            <button class="write-btn" onclick="addChannel()">📺 Add & Index Channel</button>
           </div>
           <div class="panel-card">
-            <div class="panel-card-title">Upload Transcripts</div>
-            <div class="upload-zone" onclick="showToast('File upload coming soon in Pro!','error')">
-              <div class="upload-icon">📂</div>
-              <div class="upload-title">Drop .txt files here</div>
-              <div class="upload-desc">or click to browse · Max 50 files · .txt only</div>
-            </div>
-            <div style="font-size:0.78rem;color:var(--text2);text-align:center;">Uploading transcripts directly available on Pro plan</div>
+            <div class="panel-card-title">Anthropic API Key</div>
+            <p style="font-size:0.82rem;color:var(--text2);">Required to generate scripts. Get yours from console.anthropic.com</p>
+            <div class="field" style="margin:0;"><label>API KEY</label><input type="password" id="apiKeyInput" placeholder="sk-ant-..." /></div>
+            <button class="write-btn" onclick="saveApiKey()">💾 Save API Key</button>
           </div>
         </div>
         <div class="panel-card">
-          <div class="panel-card-title">Indexed Channels</div>
-          <div class="channel-list" id="channelList">
-            <div class="channel-item"><div class="channel-avatar">AR</div><div class="channel-info"><div class="channel-name">@ajayraj1</div><div class="channel-meta">21 videos · 43,762 words indexed</div></div><span class="channel-status indexed">✓ Indexed</span></div>
-          </div>
+          <div class="panel-card-title">Your Channels</div>
+          <div class="channel-list" id="channelList"><div class="empty-state" style="padding:1.5rem;"><p>No channels added yet.</p></div></div>
         </div>
       </div>
     </div>
 
-    <!-- BILLING PANEL -->
+    <!-- BILLING -->
     <div class="dash-panel" id="panel-billing">
       <div class="topbar"><div class="topbar-title">💳 Billing & Plans</div></div>
       <div class="billing-inner">
         <div class="current-plan-card">
-          <div class="cp-info"><h3>You're on the Free Plan</h3><p>3 of 5 monthly scripts used · Resets in 18 days</p></div>
-          <button class="upgrade-btn" onclick="openModal()">⚡ Upgrade to Pro</button>
+          <div class="cp-info"><h3 id="currentPlanTitle">You're on the Free Plan</h3><p id="currentPlanDesc">0 of 5 monthly scripts used</p></div>
+          <button class="b-plan-btn upgrade-btn" onclick="openModal()" style="width:auto;padding:0.7rem 1.5rem;">⚡ Upgrade to Pro</button>
         </div>
         <div class="billing-plans">
           <div class="b-plan current">
-            <div class="b-plan-name">Free <span class="chip chip-orange" style="font-size:0.65rem;">Current</span></div>
+            <div class="b-plan-name">Free</div>
             <div class="b-plan-price">₹0 <span>/month</span></div>
-            <ul class="b-plan-features">
-              <li>5 scripts/month</li>
-              <li>1 channel</li>
-              <li>50 videos max</li>
-            </ul>
+            <ul class="b-plan-features"><li>5 scripts/month</li><li>1 channel</li><li>50 videos max</li></ul>
             <button class="b-plan-btn current-btn" disabled>Current Plan</button>
           </div>
           <div class="b-plan">
             <div class="plan-badge">RECOMMENDED</div>
             <div class="b-plan-name">Pro</div>
             <div class="b-plan-price">₹999 <span>/month</span></div>
-            <ul class="b-plan-features">
-              <li>Unlimited scripts</li>
-              <li>5 channels</li>
-              <li>Unlimited videos</li>
-              <li>20+ languages</li>
-              <li>Priority support</li>
-            </ul>
-            <button class="b-plan-btn upgrade-btn-sm" onclick="openModal()">Upgrade Now →</button>
+            <ul class="b-plan-features"><li>Unlimited scripts</li><li>5 channels</li><li>Unlimited videos</li><li>20+ languages</li></ul>
+            <button class="b-plan-btn upgrade-btn" onclick="openModal()">Upgrade Now →</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- SETTINGS PANEL -->
+    <!-- SETTINGS -->
     <div class="dash-panel" id="panel-settings">
       <div class="topbar"><div class="topbar-title">⚙️ Settings</div></div>
       <div style="padding:2rem;max-width:500px;display:flex;flex-direction:column;gap:1.5rem;">
         <div class="panel-card">
           <div class="panel-card-title">Profile</div>
-          <div class="field" style="margin:0;"><label>NAME</label><input type="text" value="Ajay Raj" /></div>
-          <div class="field" style="margin:0;"><label>EMAIL</label><input type="text" value="ajay@example.com" /></div>
-          <button class="write-btn" style="max-width:160px;" onclick="showToast('Saved!','success')">Save Changes</button>
+          <div class="field" style="margin:0;"><label>NAME</label><input type="text" id="settingsName" placeholder="Your name" /></div>
+          <div class="field" style="margin:0;"><label>EMAIL</label><input type="text" id="settingsEmail" readonly style="opacity:0.6;" /></div>
+          <button class="write-btn" style="max-width:160px;" onclick="updateProfile()">Save Changes</button>
         </div>
         <div class="panel-card">
-          <div class="panel-card-title">API Key</div>
-          <div class="field" style="margin:0;"><label>ANTHROPIC API KEY</label><input type="password" id="apiKeyInput" placeholder="sk-ant-..." /></div>
-          <div style="font-size:0.78rem;color:var(--text2);">Your key is stored locally in your browser. Never shared.</div>
+          <div class="panel-card-title">Anthropic API Key</div>
+          <div class="field" style="margin:0;"><input type="password" id="settingsApiKey" placeholder="sk-ant-..." /></div>
+          <p style="font-size:0.75rem;color:var(--text2);">Stored securely in your browser only.</p>
           <button class="write-btn" style="max-width:160px;" onclick="saveApiKey()">Save Key</button>
         </div>
-        <div class="panel-card">
-          <div class="panel-card-title">Default Language</div>
-          <div class="field" style="margin:0;"><select><option>Hindi</option><option>English</option><option>Hinglish</option></select></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CHANNELS PANEL -->
-    <div class="dash-panel" id="panel-channels">
-      <div class="topbar"><div class="topbar-title">📺 My Channels</div></div>
-      <div style="padding:2rem;display:flex;flex-direction:column;gap:1rem;max-width:600px;">
-        <div class="channel-item" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;">
-          <div class="channel-avatar">AR</div>
-          <div class="channel-info"><div class="channel-name">Ajay Raj · @ajayraj1</div><div class="channel-meta">21 videos indexed · 43,762 words · Last synced today</div></div>
-          <span class="channel-status indexed">✓ Active</span>
-        </div>
-        <button class="add-channel-btn" onclick="showPanel('train',null)">＋ Add Another Channel <span style="font-size:0.75rem;opacity:0.6;">(Pro: up to 5)</span></button>
       </div>
     </div>
 
@@ -745,93 +597,327 @@ textarea{resize:vertical;}
 </div>
 
 <script>
-// ── STATE ──
-let currentPage = 'landing';
+// ══════════════════════════════════════
+// SUPABASE INIT
+// ══════════════════════════════════════
+const SUPABASE_URL = 'https://pdezqdtfsukuokqpoyux.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_evcdL31Dbz34JIlqveK5TQ_CWN4QpUc';
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let currentUser = null;
+let currentProfile = null;
 let generatedScript = '';
-const STORAGE_KEY = 'sf_scripts';
+const FREE_LIMIT = 5;
 
-function loadScripts() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
-}
-function saveScripts(arr) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch {}
+// ══════════════════════════════════════
+// INIT — check session on load
+// ══════════════════════════════════════
+window.addEventListener('load', async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    currentUser = session.user;
+    await loadProfile();
+    showPage('dashboard');
+  } else {
+    showPage('landing');
+  }
+
+  // Listen for auth changes
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+      currentUser = session.user;
+      await loadProfile();
+      showPage('dashboard');
+    } else if (event === 'SIGNED_OUT') {
+      currentUser = null;
+      currentProfile = null;
+      showPage('landing');
+    }
+  });
+
+  // Load saved API key
+  const savedKey = localStorage.getItem('sf_api_key');
+  if (savedKey) {
+    document.getElementById('apiKeyInput').value = savedKey;
+    document.getElementById('settingsApiKey').value = savedKey;
+  }
+});
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function switchAuthTab(tab) {
+  document.getElementById('form-signup').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('form-login').style.display  = tab === 'login'  ? 'block' : 'none';
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('tab-login').classList.toggle('active',  tab === 'login');
+  document.getElementById('auth-switch-text').textContent = tab === 'signup' ? 'Already have an account?' : "Don't have an account?";
+  document.getElementById('auth-switch-link').textContent = tab === 'signup' ? 'Log in' : 'Sign up';
+  document.getElementById('auth-switch-link').onclick = () => switchAuthTab(tab === 'signup' ? 'login' : 'signup');
+  hideAuthError();
 }
 
-// ── PAGE NAVIGATION ──
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
-  currentPage = id;
-  window.scrollTo(0, 0);
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideAuthError() {
+  document.getElementById('auth-error').style.display = 'none';
 }
 
-// ── AUTH ──
-function switchTab(tab, el) {
-  document.getElementById('auth-signup').style.display = tab === 'signup' ? 'block' : 'none';
-  document.getElementById('auth-login').style.display = tab === 'login' ? 'block' : 'none';
-  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
-  if (el) el.classList.add('active');
-  else { const tabs = document.querySelectorAll('.auth-tab'); tabs[tab === 'login' ? 1 : 0].classList.add('active'); }
-}
-function doAuth() { showPage('dashboard'); showToast('Welcome to ScriptForge! 🎉', 'success'); }
+async function doSignup() {
+  const name     = document.getElementById('signup-name').value.trim();
+  const email    = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  if (!name || !email || !password) { showAuthError('Please fill in all fields.'); return; }
+  if (password.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
 
-// ── DASHBOARD PANELS ──
-function showPanel(id, el) {
-  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
-  document.getElementById('panel-' + id).classList.add('active');
-  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
-  if (el) el.classList.add('active');
-}
+  const btn = document.getElementById('signup-btn');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+  hideAuthError();
 
-function switchSource(type, el) {
-  document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
-  if (el) el.classList.add('active');
-  document.getElementById('source-events').style.display = type === 'events' ? 'block' : 'none';
-  document.getElementById('source-topic').style.display = type === 'topic' ? 'block' : 'none';
-  document.getElementById('source-outline').style.display = type === 'outline' ? 'block' : 'none';
+  const { error } = await sb.auth.signUp({
+    email, password,
+    options: { data: { name } }
+  });
+
+  if (error) { showAuthError(error.message); btn.disabled = false; btn.textContent = 'Create Free Account →'; return; }
+  showToast('Account created! Check your email to verify.', 'success');
+  btn.disabled = false; btn.textContent = 'Create Free Account →';
 }
 
-// ── GENERATE SCRIPT ──
+async function doLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) { showAuthError('Please fill in all fields.'); return; }
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Logging in...';
+  hideAuthError();
+
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) { showAuthError(error.message); btn.disabled = false; btn.textContent = 'Log In →'; return; }
+}
+
+async function doSignout() {
+  await sb.auth.signOut();
+  showToast('Signed out successfully', 'success');
+}
+
+// ══════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════
+async function loadProfile() {
+  if (!currentUser) return;
+
+  const { data, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+
+  if (error || !data) {
+    // Create profile if doesn't exist
+    const name = currentUser.user_metadata?.name || currentUser.email?.split('@')[0] || 'User';
+    await sb.from('profiles').insert({ id: currentUser.id, name, plan: 'free', scripts_used: 0 });
+    currentProfile = { id: currentUser.id, name, plan: 'free', scripts_used: 0 };
+  } else {
+    currentProfile = data;
+  }
+
+  updateProfileUI();
+  loadRecentScripts();
+  loadChannels();
+}
+
+function updateProfileUI() {
+  if (!currentProfile) return;
+  const name = currentProfile.name || 'User';
+  const plan = currentProfile.plan || 'free';
+  const used = currentProfile.scripts_used || 0;
+  const limit = plan === 'pro' ? '∞' : FREE_LIMIT;
+  const pct   = plan === 'pro' ? 20 : Math.min((used / FREE_LIMIT) * 100, 100);
+
+  document.getElementById('userAvatar').textContent = name[0].toUpperCase();
+  document.getElementById('userName').innerHTML = `${name} <span class="plan-tag ${plan}">${plan.toUpperCase()}</span>`;
+  document.getElementById('usageLabel').textContent = `${used} / ${limit} scripts used`;
+  document.getElementById('welcomeTitle').textContent = `Welcome back, ${name.split(' ')[0]} 👋`;
+  document.getElementById('usageBadge').textContent = `${used}/${limit}`;
+  document.getElementById('usageBadge2').textContent = `${used}/${limit}`;
+  document.getElementById('usageFill').style.width = pct + '%';
+  document.getElementById('usageFill2').style.width = pct + '%';
+  if (pct >= 60) { document.getElementById('usageFill').classList.add('warning'); document.getElementById('usageFill2').classList.add('warning'); }
+  document.getElementById('planChip').textContent = plan === 'pro' ? '⚡ Pro' : 'Free';
+  document.getElementById('currentPlanTitle').textContent = plan === 'pro' ? "You're on Pro Plan ⚡" : "You're on the Free Plan";
+  document.getElementById('currentPlanDesc').textContent = `${used} of ${limit} monthly scripts used`;
+  document.getElementById('settingsName').value  = currentProfile.name || '';
+  document.getElementById('settingsEmail').value = currentUser?.email || '';
+}
+
+async function updateProfile() {
+  const name = document.getElementById('settingsName').value.trim();
+  if (!name || !currentUser) return;
+  const { error } = await sb.from('profiles').update({ name }).eq('id', currentUser.id);
+  if (error) { showToast('Error saving: ' + error.message, 'error'); return; }
+  currentProfile.name = name;
+  updateProfileUI();
+  showToast('Profile saved!', 'success');
+}
+
+// ══════════════════════════════════════
+// SCRIPTS
+// ══════════════════════════════════════
+async function loadRecentScripts() {
+  if (!currentUser) return;
+  const { data } = await sb.from('scripts').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(5);
+  renderScriptList('recentScriptsList', data || [], true);
+}
+
+async function loadAllScripts() {
+  if (!currentUser) return;
+  const { data } = await sb.from('scripts').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+  renderScriptList('allScriptsList', data || [], false);
+}
+
+function renderScriptList(containerId, scripts, compact) {
+  const el = document.getElementById(containerId);
+  if (!scripts.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p>No scripts yet. Write your first one!</p></div>'; return; }
+  el.innerHTML = scripts.map(s => `
+    <div class="script-item fade-in">
+      <div class="script-item-icon">🎬</div>
+      <div class="script-item-info">
+        <div class="script-item-title">${s.topic || 'Untitled'}</div>
+        <div class="script-item-meta">
+          <span class="chip chip-purple">${s.type?.replace('_',' ') || 'Script'}</span>
+          <span>${s.word_count || 0} words</span>
+          <span>${new Date(s.created_at).toLocaleDateString()}</span>
+        </div>
+      </div>
+      <div class="script-item-actions">
+        <button class="icon-btn" onclick="copyText(\`${s.content?.replace(/`/g,'\\`') || ''}\`)" title="Copy">📋</button>
+        <button class="icon-btn" onclick="downloadText(\`${s.content?.replace(/`/g,'\\`') || ''}\`,'${s.topic || 'script'}')" title="Download">↓</button>
+        ${!compact ? `<button class="icon-btn" onclick="deleteScript('${s.id}')" title="Delete">🗑</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+async function saveScriptToDB() {
+  if (!generatedScript || !currentUser) return;
+  const topic = document.getElementById('w-topic').value.trim() || 'Untitled';
+  const type  = document.getElementById('w-type').value;
+  const dur   = document.getElementById('w-duration').value;
+  const lang  = document.getElementById('w-lang').value;
+  const wc    = generatedScript.split(/\s+/).filter(Boolean).length;
+
+  const { error } = await sb.from('scripts').insert({
+    user_id: currentUser.id, topic, type, duration: dur,
+    language: lang, content: generatedScript, word_count: wc
+  });
+  if (error) { showToast('Save failed: ' + error.message, 'error'); return; }
+
+  // Increment usage
+  await sb.from('profiles').update({ scripts_used: (currentProfile.scripts_used || 0) + 1 }).eq('id', currentUser.id);
+  currentProfile.scripts_used = (currentProfile.scripts_used || 0) + 1;
+  updateProfileUI();
+  showToast('Script saved to library! 💾', 'success');
+  loadRecentScripts();
+}
+
+async function deleteScript(id) {
+  const { error } = await sb.from('scripts').delete().eq('id', id);
+  if (error) { showToast('Delete failed', 'error'); return; }
+  showToast('Script deleted', 'success');
+  loadAllScripts();
+  loadRecentScripts();
+}
+
+// ══════════════════════════════════════
+// CHANNELS
+// ══════════════════════════════════════
+async function loadChannels() {
+  if (!currentUser) return;
+  const { data } = await sb.from('channels').select('*').eq('user_id', currentUser.id);
+  renderChannels(data || []);
+}
+
+function renderChannels(channels) {
+  const el = document.getElementById('channelList');
+  if (!channels.length) { el.innerHTML = '<div class="empty-state" style="padding:1.5rem;"><p>No channels added yet.</p></div>'; return; }
+  el.innerHTML = channels.map(c => `
+    <div class="channel-item">
+      <div class="channel-avatar">${(c.channel_name || 'C')[0].toUpperCase()}</div>
+      <div class="channel-info">
+        <div class="channel-name">${c.channel_name || c.channel_url}</div>
+        <div class="channel-meta">${c.videos_indexed || 0} videos · ${(c.words_indexed || 0).toLocaleString()} words</div>
+      </div>
+      <span class="channel-status ${c.status === 'indexed' ? 'indexed' : 'processing'}">${c.status === 'indexed' ? '✓ Indexed' : '⏳ Processing'}</span>
+    </div>`).join('');
+}
+
+async function addChannel() {
+  const url = document.getElementById('channelInput').value.trim();
+  if (!url || !currentUser) { showToast('Please enter a channel URL', 'error'); return; }
+  const handle = url.split('@')[1]?.split('/')[0] || url.split('/').pop() || url;
+
+  const { error } = await sb.from('channels').insert({
+    user_id: currentUser.id,
+    channel_url: url,
+    channel_name: '@' + handle,
+    status: 'processing'
+  });
+  if (error) { showToast('Error: ' + error.message, 'error'); return; }
+  showToast('Channel added! Run the Python pipeline to index it.', 'success');
+  document.getElementById('channelInput').value = '';
+  loadChannels();
+}
+
+// ══════════════════════════════════════
+// GENERATE SCRIPT
+// ══════════════════════════════════════
 async function generateScript() {
-  const topic    = document.getElementById('w-topic').value.trim();
-  const type     = document.getElementById('w-type').value;
-  const duration = document.getElementById('w-duration').value;
-  const lang     = document.getElementById('w-lang').value;
-  const events   = document.getElementById('w-events').value.trim();
-  const apiKey   = localStorage.getItem('sf_api_key') || '';
+  const topic  = document.getElementById('w-topic').value.trim();
+  const type   = document.getElementById('w-type').value;
+  const dur    = document.getElementById('w-duration').value;
+  const lang   = document.getElementById('w-lang').value;
+  const events = document.getElementById('w-events').value.trim();
+  const apiKey = localStorage.getItem('sf_api_key') || '';
 
   if (!topic) { showToast('Please enter a script topic', 'error'); return; }
-  if (!apiKey) { showToast('Please add your API key in Settings first', 'error'); showPanel('settings', null); return; }
+  if (!apiKey) { showToast('Please add your Anthropic API key in Settings', 'error'); showPanel('settings', null); return; }
+
+  // Check usage limit
+  const plan = currentProfile?.plan || 'free';
+  const used = currentProfile?.scripts_used || 0;
+  if (plan === 'free' && used >= FREE_LIMIT) {
+    showToast('Free limit reached! Upgrade to Pro for unlimited scripts.', 'error');
+    openModal(); return;
+  }
 
   const btn = document.getElementById('generateBtn');
   btn.disabled = true; btn.textContent = '⏳ Generating...';
   document.getElementById('outputActions').style.display = 'none';
-  document.getElementById('scriptWordCount').textContent = '';
-  document.getElementById('refSources').innerHTML = '';
+  document.getElementById('scriptMeta').textContent = '';
   document.getElementById('genProgress').style.width = '15%';
 
-  const typeLabels = {travel_vlog:'Travel Vlog',documentary:'Documentary',comedy:'Comedy',motivational:'Motivational',storytelling:'Storytelling',tech:'Tech Review'};
-  const langMap = {hindi:'Hindi (Devanagari script)',english:'English',hinglish:'Hinglish (Hindi + English mix)',tamil:'Tamil',telugu:'Telugu'};
+  const langMap = { hindi:'Hindi (Devanagari)', english:'English', hinglish:'Hinglish', tamil:'Tamil', telugu:'Telugu' };
+  const typeMap = { travel_vlog:'Travel Vlog', documentary:'Documentary', comedy:'Comedy', motivational:'Motivational', storytelling:'Storytelling', tech:'Tech Review' };
 
-  const systemPrompt = `You are an expert YouTube script writer who deeply understands the creator's unique voice and style.
+  const systemPrompt = `You are an expert YouTube script writer who deeply understands the creator's unique voice.
 
 Write scripts that:
-- Match the EXACT speaking style from reference transcripts — same vocabulary, energy, personality
-- Feel completely natural — like the creator is thinking out loud on camera
-- Use conversational language, not formal writing
-- Include direction cues like [excited tone], [pause], [look at camera] where natural
+- Match the creator's speaking style — conversational, natural, like thinking out loud
+- Use short punchy sentences with real emotions
+- Include direction cues like [excited tone], [pause], [look at camera]
 - Follow: Hook → Build-up → Main Story → Emotional peaks → CTA
 - Language: ${langMap[lang] || 'Hindi'}
+- Feel 100% human-written, not AI-generated`;
 
-CRITICAL: Script must feel human-written, not AI-generated. Short sentences. Real emotions. Natural transitions.`;
-
-  const userPrompt = `Write a ${duration} ${typeLabels[type] || type} YouTube script on:
+  const userPrompt = `Write a ${dur} ${typeMap[type] || type} YouTube script on:
 
 TOPIC: ${topic}
+${events ? `\nEvents to cover:\n${events}` : ''}
 
-${events ? `Events that happened (use these as the story):\n${events}` : ''}
-
-Write the complete script in ${langMap[lang] || 'Hindi'}. Make it feel authentic and natural.`;
+Write in ${langMap[lang] || 'Hindi'}. Make it natural and authentic.`;
 
   const outputEl = document.getElementById('scriptOutput');
   outputEl.textContent = '';
@@ -852,37 +938,31 @@ Write the complete script in ${langMap[lang] || 'Hindi'}. Make it feel authentic
 
     document.getElementById('genProgress').style.width = '80%';
     const data = await res.json();
-
     if (data.error) throw new Error(data.error.message);
 
     generatedScript = data.content?.map(b => b.text || '').join('') || '';
     outputEl.classList.remove('typing');
 
-    // Typewriter
     let i = 0;
     outputEl.textContent = '';
     function typeNext() {
       if (i < generatedScript.length) {
         outputEl.textContent += generatedScript[i++];
         outputEl.scrollTop = outputEl.scrollHeight;
-        if (i < generatedScript.length) requestAnimationFrame(typeNext);
-        else finish();
+        requestAnimationFrame(typeNext);
+      } else {
+        document.getElementById('genProgress').style.width = '100%';
+        document.getElementById('outputActions').style.display = 'flex';
+        const wc = generatedScript.split(/\s+/).filter(Boolean).length;
+        document.getElementById('scriptMeta').textContent = `~${wc.toLocaleString()} words`;
+        showToast('Script generated! ✅', 'success');
       }
     }
     typeNext();
 
-    function finish() {
-      document.getElementById('genProgress').style.width = '100%';
-      document.getElementById('outputActions').style.display = 'flex';
-      const wc = generatedScript.split(/\s+/).filter(Boolean).length;
-      document.getElementById('scriptWordCount').textContent = `~${wc.toLocaleString()} words generated`;
-      document.getElementById('refSources').innerHTML = `<span class="ref-chip">@ajayraj1</span>`;
-      showToast('Script generated! ✅', 'success');
-    }
-
-  } catch (err) {
+  } catch(err) {
     outputEl.classList.remove('typing');
-    outputEl.textContent = '❌ Error: ' + err.message;
+    outputEl.textContent = '❌ ' + err.message;
     showToast('Error: ' + err.message, 'error');
     document.getElementById('genProgress').style.width = '0%';
   }
@@ -891,79 +971,76 @@ Write the complete script in ${langMap[lang] || 'Hindi'}. Make it feel authentic
   btn.innerHTML = '⚡ Generate Script with Claude';
 }
 
-function copyScript() {
-  navigator.clipboard.writeText(generatedScript).then(() => showToast('Copied to clipboard!', 'success'));
-}
-
-function downloadScript() {
-  const topic = document.getElementById('w-topic').value || 'script';
-  const blob = new Blob([generatedScript], { type: 'text/plain;charset=utf-8' });
+function copyScript() { copyText(generatedScript); }
+function copyText(text) { navigator.clipboard.writeText(text).then(() => showToast('Copied!', 'success')); }
+function downloadScript() { const t = document.getElementById('w-topic').value || 'script'; downloadText(generatedScript, t); }
+function downloadText(text, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = topic.substring(0, 40) + '.txt';
-  a.click();
+  a.href = URL.createObjectURL(new Blob([text], {type:'text/plain'}));
+  a.download = name.substring(0,40) + '.txt'; a.click();
   showToast('Downloaded!', 'success');
 }
 
-function saveScript() {
-  const topic = document.getElementById('w-topic').value || 'Untitled';
-  const scripts = loadScripts();
-  scripts.unshift({ topic, text: generatedScript, date: new Date().toLocaleDateString(), words: generatedScript.split(/\s+/).length });
-  saveScripts(scripts);
-  showToast('Saved to library!', 'success');
-}
-
-// ── CHANNEL ──
-function addChannel() {
-  const url = document.getElementById('channelInput').value.trim();
-  if (!url) { showToast('Please enter a channel URL', 'error'); return; }
-  const handle = url.split('@')[1]?.split('/')[0] || url;
-  const list = document.getElementById('channelList');
-  const item = document.createElement('div');
-  item.className = 'channel-item fade-in';
-  item.innerHTML = `<div class="channel-avatar">${handle[0].toUpperCase()}${handle[1]?.toUpperCase() || ''}</div><div class="channel-info"><div class="channel-name">@${handle}</div><div class="channel-meta">Fetching videos...</div></div><span class="channel-status processing">⏳ Processing</span>`;
-  list.appendChild(item);
-  showToast('Channel added! Indexing in background...', 'success');
-  setTimeout(() => {
-    item.querySelector('.channel-status').textContent = '✓ Indexed';
-    item.querySelector('.channel-status').className = 'channel-status indexed';
-    item.querySelector('.channel-meta').textContent = '~30 videos indexed';
-  }, 3000);
-}
-
-// ── API KEY ──
+// ══════════════════════════════════════
+// API KEY
+// ══════════════════════════════════════
 function saveApiKey() {
-  const key = document.getElementById('apiKeyInput').value.trim();
+  const key = (document.getElementById('apiKeyInput').value || document.getElementById('settingsApiKey').value || '').trim();
   if (!key) { showToast('Please enter your API key', 'error'); return; }
   localStorage.setItem('sf_api_key', key);
-  showToast('API key saved!', 'success');
+  document.getElementById('apiKeyInput').value = key;
+  document.getElementById('settingsApiKey').value = key;
+  showToast('API key saved! ✅', 'success');
 }
 
-// ── PAYMENT ──
-function openModal() { document.getElementById('paymentModal').classList.add('open'); }
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showPanel(id, el) {
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (id === 'scripts') loadAllScripts();
+}
+
+function switchSource(type, el) {
+  document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('source-events').style.display = type === 'events' ? 'block' : 'none';
+  document.getElementById('source-topic').style.display  = type === 'topic'  ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════
+// PAYMENT
+// ══════════════════════════════════════
+function openModal()  { document.getElementById('paymentModal').classList.add('open'); }
 function closeModal() { document.getElementById('paymentModal').classList.remove('open'); }
-function selectPayment(el, method) { document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active')); el.classList.add('active'); }
+function selectPayment(el) { document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active')); el.classList.add('active'); }
 function processPayment() {
   closeModal();
-  showToast('Payment processing... Redirecting to Razorpay', 'success');
-  setTimeout(() => showToast('Pro plan activated! 🎉', 'success'), 2000);
+  showToast('Redirecting to payment gateway...', 'success');
+  // TODO: Integrate real Razorpay/Stripe here
+  setTimeout(() => showToast('Payment integration coming soon!', 'success'), 1500);
 }
 
-// ── TOAST ──
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
 let toastTimer;
-function showToast(msg, type = 'success') {
+function showToast(msg, type='success') {
   const t = document.getElementById('toast');
-  t.textContent = (type === 'success' ? '✅ ' : '❌ ') + msg;
+  t.textContent = (type==='success'?'✅ ':'❌ ') + msg;
   t.className = 'toast show ' + type;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
-
-// Load saved API key on startup
-window.addEventListener('load', () => {
-  const key = localStorage.getItem('sf_api_key');
-  if (key) document.getElementById('apiKeyInput').value = key;
-});
 </script>
 </body>
 </html>
