@@ -856,7 +856,12 @@ function renderChannels(channels) {
 
 async function addChannel() {
   const url = document.getElementById('channelInput').value.trim();
-  if (!url || !currentUser) { showToast('Please enter a channel URL', 'error'); return; }
+
+  // Validate it's actually a YouTube URL
+  if (!url.includes('youtube.com') && !url.includes('youtu.be')) {
+    showToast('Please enter a valid YouTube channel URL', 'error');
+    return;
+  }
   const handle = url.split('@')[1]?.split('/')[0] || url.split('/').pop() || url;
 
   const { error } = await sb.from('channels').insert({
